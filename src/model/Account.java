@@ -5,11 +5,10 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * ABSTRACTION: says WHAT an account does, not HOW.
- * ENCAPSULATION: every field private; the balance changes only
- * through deposit() and withdraw().
- */
+// What every account has and can do.
+// It is abstract. every account is either Savings, Investment or Cheque
+// fields are private so the balance can only change through deposit() and withdraw()
+
 public abstract class Account {
 
     private String accountNumber;
@@ -28,44 +27,47 @@ public abstract class Account {
         this.transactions = new ArrayList<Transaction>();
     }
 
-    // ABSTRACT: each subclass must write its own version.
+    // Each subclass supplies its own withdrawal rule
     public abstract Transaction withdraw(double amount) throws BankingException;
 
+    // Each subclass reports its own type
     public abstract String getAccountType();
 
-    // OVERLOADING, version 1: amount only.
+    // Deposit with no description given
     public Transaction deposit(double amount) throws BankingException {
         return deposit(amount, "Deposit");
     }
 
-    // OVERLOADING, version 2: same name, different parameter list.
+    // Deposit with a description. Same name as the version above, different
+    // parameters
     public Transaction deposit(double amount, String description) throws BankingException {
         checkAmount(amount);
         this.balance = this.balance + amount;
-        return addTransaction(TxType.DEPOSIT, amount, description);
+        return addTransaction(TransactionType.DEPOSIT, amount, description);
     }
 
-    // Used by the two interest bearing accounts.
+    // Credits interest. Protected, so only the subclasses can call it
     protected Transaction creditInterest(double amount) throws BankingException {
         checkAmount(amount);
         this.balance = this.balance + amount;
-        return addTransaction(TxType.INTEREST, amount, "Monthly interest");
+        return addTransaction(TransactionType.INTEREST, amount, "Monthly interest");
     }
 
-    // Used by the subclasses that allow withdrawals.
+    // Takes the money off the balance and records it. A subclass calls this
+    // once it has checked its own rules
     protected Transaction recordWithdrawal(double amount) {
         this.balance = this.balance - amount;
-        return addTransaction(TxType.WITHDRAWAL, amount, "Withdrawal");
+        return addTransaction(TransactionType.WITHDRAWAL, amount, "Withdrawal");
     }
 
-    // ---- rules shared by all three account types ----
-
+    // An amount must be greater than zero
     protected void checkAmount(double amount) throws BankingException {
         if (amount <= 0) {
             throw new BankingException("Amount must be greater than zero.");
         }
     }
 
+    // An account may not be overdrawn
     protected void checkBalance(double amount) throws BankingException {
         if (amount > this.balance) {
             throw new BankingException("Insufficient funds. The balance is BWP "
@@ -73,23 +75,39 @@ public abstract class Account {
         }
     }
 
-    protected Transaction addTransaction(TxType type, double amount, String description) {
+    // Creates the transaction record and keeps it with the account
+    protected Transaction addTransaction(TransactionType type, double amount, String description) {
         Transaction tx = new Transaction(this.accountNumber, LocalDateTime.now(),
                 type, amount, description);
         this.transactions.add(tx);
         return tx;
     }
 
-    // ---- getters ----
+    public String getAccountNumber() {
+        return accountNumber;
+    }
 
-    public String getAccountNumber() { return accountNumber; }
-    public String getCustomerId()    { return customerId; }
-    public double getBalance()       { return balance; }
-    public String getBranch()        { return branch; }
-    public LocalDate getDateOpened() { return dateOpened; }
-    public List<Transaction> getTransactions() { return transactions; }
+    public String getCustomerId() {
+        return customerId;
+    }
 
-    /** Used by the data access layer in Part 5 to restore a stored row. */
+    public double getBalance() {
+        return balance;
+    }
+
+    public String getBranch() {
+        return branch;
+    }
+
+    public LocalDate getDateOpened() {
+        return dateOpened;
+    }
+
+    public List<Transaction> getTransactions() {
+        return transactions;
+    }
+
+    // Puts the stored balance and date back onto an account read from the databaseS
     public void restore(double balance, LocalDate dateOpened) {
         this.balance = balance;
         this.dateOpened = dateOpened;

@@ -3,13 +3,9 @@ package model;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * A person or organisation that holds accounts with the bank.
- *
- * A Customer holds one or many Accounts and an Account cannot exist
- * without being held by a Customer, which is the composition relationship
- * shown on the Class Diagram.
- */
+// A customer of the bank. A customer holds one or more accounts
+// an account cannot exist without a customer
+
 public class Customer {
 
     private String customerId;
@@ -29,15 +25,12 @@ public class Customer {
         this.accounts = new ArrayList<Account>();
     }
 
-    /** Adds one of this customer's accounts to the list it holds. */
+    // Adds an account to the list this customer holds.
     public void openAccount(Account account) {
         this.accounts.add(account);
     }
 
-    /**
-     * Checks a PIN entered at login. The PIN itself never leaves the object,
-     * which is encapsulation protecting the customer's credential.
-     */
+    // Checks a PIN typed at login. The stored PIN never leaves this object.
     public boolean verifyPin(String enteredPin) {
         if (enteredPin == null) {
             return false;
@@ -45,7 +38,7 @@ public class Customer {
         return this.pin.equals(enteredPin);
     }
 
-    /** Finds one of this customer's accounts by its number. */
+    // Finds one of this customer's accounts by number.
     public Account findAccount(String accountNumber) {
         for (Account a : accounts) {
             if (a.getAccountNumber().equals(accountNumber)) {

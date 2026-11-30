@@ -24,17 +24,10 @@ import javafx.stage.Stage;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-/**
- * BOUNDARY CLASS: the main account screen.
- *
- * It lists the customer's accounts, lets them deposit and withdraw, and
- * shows the transaction history of whichever account is selected.
- *
- * It holds no business logic. It does not know that a Savings account
- * refuses withdrawals or that an Investment account pays 5%. When the
- * user presses a button it calls the controller and displays whatever
- * comes back, including the refusal messages.
- */
+// The main screen. It lists the customer's accounts, takes deposits and
+// withdrawals, and shows the history of the selected account. It does not
+// know any of the account rules: every button calls the controller and shows
+// what comes back, including the refusals
 public class AccountView {
 
     private Stage stage;
@@ -92,7 +85,7 @@ public class AccountView {
         centre.getChildren().add(new Label("Your accounts"));
         centre.getChildren().add(accountTable);
         centre.getChildren().add(actions);
-        centre.getChildren().add(new Label("Transaction history of the selected account"));
+        centre.getChildren().add(new Label("Transaction history"));
         centre.getChildren().add(transactionTable);
         centre.getChildren().add(messageLabel);
 
@@ -119,7 +112,7 @@ public class AccountView {
         refreshAccounts();
     }
 
-    /** Builds the table that lists the customer's accounts. */
+    // Builds the accounts table
     private TableView<Account> buildAccountTable() {
 
         TableView<Account> table = new TableView<Account>();
@@ -153,7 +146,7 @@ public class AccountView {
         return table;
     }
 
-    /** Builds the table that shows the transaction history. */
+    // Builds the transaction history table
     private TableView<Transaction> buildTransactionTable() {
 
         TableView<Transaction> table = new TableView<Transaction>();
@@ -187,7 +180,7 @@ public class AccountView {
         return table;
     }
 
-    /** Asks the controller for the accounts and puts them in the table. */
+    // Asks the controller for the accounts and fills the table.
     private void refreshAccounts() {
         try {
             List<Account> accounts = accountController.getAccounts(customer.getCustomerId());
@@ -205,7 +198,7 @@ public class AccountView {
         }
     }
 
-    /** Asks the controller for the history of the selected account. */
+    // Asks the controller for the history of the selected account.
     private void refreshTransactions(Account account) {
         if (account == null) {
             transactionTable.setItems(FXCollections.observableArrayList());
@@ -267,11 +260,8 @@ public class AccountView {
         loginView.show();
     }
 
-    /**
-     * Reads the amount the user typed. Turning text into a number is a
-     * screen job, so it belongs here. Deciding whether the amount is
-     * allowed is a rule, so that stays in the core model.
-     */
+    // Turns the typed text into a number. Whether the amount is allowed is
+    // decided by the account, not here
     private double readAmount() throws BankingException {
         String text = amountField.getText();
         if (text == null || text.trim().length() == 0) {

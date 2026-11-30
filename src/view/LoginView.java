@@ -16,14 +16,10 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-/**
- * BOUNDARY CLASS: the login screen.
- *
- * It collects the customer number and PIN and displays whatever the
- * controller sends back. It contains no business logic: it does not check
- * the PIN itself, it does not touch the database, and it does not know
- * what the rules are. All it does is ask the LoginController.
- */
+// The login screen collects the customer number and PIN, hands them to
+// LoginController and displays whatever comes back
+// It does not check the PIN itself and it does not touch the database
+
 public class LoginView {
 
     private Stage stage;
@@ -38,16 +34,16 @@ public class LoginView {
         this.loginController = new LoginController();
     }
 
-    /** Builds the screen and puts it on the stage. */
+    // Builds the screen and puts it on the stage.
     public void show() {
 
-        Label heading = new Label("The Banking System");
+        Label heading = new Label("Kelly Banking System");
         heading.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
 
         Label subHeading = new Label("Please sign in to your accounts");
 
         customerIdField = new TextField();
-        customerIdField.setPromptText("CUST001");
+        customerIdField.setPromptText("C001");
 
         pinField = new PasswordField();
         pinField.setPromptText("your PIN");
@@ -80,11 +76,8 @@ public class LoginView {
         stage.setScene(new Scene(layout, 520, 340));
     }
 
-    /**
-     * Passes what the user typed to the controller and shows the result.
-     * Notice that this method makes no decision of its own: it either
-     * moves to the next screen or displays the controller's message.
-     */
+    // Passes the input to the controller then either moves to the next
+    // screen or shows the message that came back
     private void handleLogin() {
         try {
             Customer customer = loginController.authenticate(
@@ -98,7 +91,7 @@ public class LoginView {
         }
     }
 
-    /** A small helper used by the other screens to show a message box. */
+    // Shows a message box, thr other screens use this too
     public static void showAlert(Alert.AlertType type, String title, String message) {
         Alert alert = new Alert(type);
         alert.setTitle(title);

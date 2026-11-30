@@ -1,9 +1,9 @@
 package model;
 
-/**
- * For salaries. Withdrawals allowed. Employer details required.
- * Does NOT implement InterestBearing, so it can never earn interest.
- */
+// Cheque account, used for salaries
+// Deposits and withdrawals are both allowed &employer details are required to open one
+// It does not implement InterestBearing so it earns no interest
+
 public class ChequeAccount extends Account {
 
     private String employerName;
@@ -16,6 +16,7 @@ public class ChequeAccount extends Account {
         this.employerAddress = employerAddress;
     }
 
+    // A withdrawal is allowed, up to the balance
     @Override
     public Transaction withdraw(double amount) throws BankingException {
         checkAmount(amount);
@@ -28,6 +29,11 @@ public class ChequeAccount extends Account {
         return "Cheque";
     }
 
-    public String getEmployerName()    { return employerName; }
-    public String getEmployerAddress() { return employerAddress; }
+    public String getEmployerName() {
+        return employerName;
+    }
+
+    public String getEmployerAddress() {
+        return employerAddress;
+    }
 }

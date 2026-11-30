@@ -1,19 +1,15 @@
 package model;
 
-/* The contract for any account that is able to pay monthly interest
-INTERFACE: SavingsAccount and InvestmentAccount implement this*/
-
+// Implemented by the accounts that pay monthly interest
+// SavingsAccount and InvestmentAccount implement it (ChequeAccount does not)
 public interface InterestBearing {
 
-    //Works out the interest due this month but does not pay it
-
+    // Works out the interest due, without paying it
     double calculateMonthlyInterest();
 
-    //Works out the interest, credits it to the account and returns the
-    // transaction record so that the controller can save it
-
+    // Credits the interest and returns the transaction record to be saved
     Transaction payMonthlyInterest() throws BankingException;
 
-    //the monthly interest rate used by this account
+    // The monthly rate for this account
     double getInterestRate();
 }

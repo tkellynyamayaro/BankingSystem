@@ -12,16 +12,12 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The data access object for the Accounts table.
- *
- * All three account types are stored in one table. The accountType column
- * records which subclass the row belongs to, so buildAccount() can create
- * the correct object again when the row is read back.
- */
+// All the SQL for the Accounts table. The three account types share one
+// table, the accountType column records which subclass a row belongs to so
+// buildAccount() can create the right object when the row is read back
 public class AccountDAO {
 
-    /** CREATE: writes a new account row. */
+    // Writes a new account row
     public void insert(Account account) throws SQLException {
         String sql = "INSERT INTO Accounts (accountNumber, customerId, accountType, balance, "
                 + "branch, dateOpened, employerName, employerAddress) "
@@ -37,7 +33,7 @@ public class AccountDAO {
         ps.setString(5, account.getBranch());
         ps.setDate(6, java.sql.Date.valueOf(account.getDateOpened()));
 
-        // The employer columns are used by a Cheque account only.
+        // The employer columns are used by a Cheque account only
         if (account instanceof ChequeAccount) {
             ChequeAccount cheque = (ChequeAccount) account;
             ps.setString(7, cheque.getEmployerName());
@@ -52,7 +48,7 @@ public class AccountDAO {
         con.close();
     }
 
-    /** READ: finds one account by its number, or returns null. */
+    // Finds one account by its number, or returns null
     public Account findByAccountNumber(String accountNumber) throws SQLException {
         String sql = "SELECT * FROM Accounts WHERE accountNumber = ?";
 
@@ -72,7 +68,7 @@ public class AccountDAO {
         return account;
     }
 
-    /** READ: returns every account held by one customer. */
+    // Returns every account held by one customer
     public List<Account> findByCustomer(String customerId) throws SQLException {
         String sql = "SELECT * FROM Accounts WHERE customerId = ? ORDER BY accountNumber";
 
@@ -92,7 +88,7 @@ public class AccountDAO {
         return accounts;
     }
 
-    /** READ: returns every account in the bank, used by the interest run. */
+    // Returns every account in the bank. The interest run uses this
     public List<Account> findAll() throws SQLException {
         String sql = "SELECT * FROM Accounts ORDER BY accountNumber";
 
@@ -111,7 +107,7 @@ public class AccountDAO {
         return accounts;
     }
 
-    /** UPDATE: saves the new balance after a transaction. */
+    // Saves the new balance after a transaction
     public void update(Account account) throws SQLException {
         String sql = "UPDATE Accounts SET balance = ? WHERE accountNumber = ?";
 
@@ -126,10 +122,9 @@ public class AccountDAO {
         con.close();
     }
 
-    /**
-     * DELETE: removes an account. The transactions belonging to it are
-     * removed with it by the ON DELETE CASCADE foreign key.
-     */
+    // Removes an account. Its transactions go with it, because of the
+    // ON DELETE CASCADE foreign key
+
     public void delete(String accountNumber) throws SQLException {
         String sql = "DELETE FROM Accounts WHERE accountNumber = ?";
 
@@ -142,11 +137,9 @@ public class AccountDAO {
         con.close();
     }
 
-    /**
-     * Builds the correct Account subclass out of the current row.
-     * The accountType column decides which object is created, and the
-     * stored balance and date are put back onto it.
-     */
+    // Builds the right Account subclass out of the current row. The
+    // accountType column decides which one, and the stored balance and date
+    // are put back onto it
     private Account buildAccount(ResultSet rs) throws SQLException {
         String accountNumber = rs.getString("accountNumber");
         String customerId = rs.getString("customerId");

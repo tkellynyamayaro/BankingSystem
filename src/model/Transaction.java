@@ -2,19 +2,20 @@ package model;
 
 import java.time.LocalDateTime;
 
-// One movement of money on an account
+// movement of money on an account
+//A transaction belongs to one account
 
 public class Transaction {
 
     private int txId;
     private String accountNumber;
     private LocalDateTime txDate;
-    private TxType type;
+    private TransactionType type;
     private double amount;
     private String description;
 
     public Transaction(String accountNumber, LocalDateTime txDate,
-                       TxType type, double amount, String description) {
+                       TransactionType type, double amount, String description) {
         this.accountNumber = accountNumber;
         this.txDate = txDate;
         this.type = type;
@@ -34,7 +35,7 @@ public class Transaction {
         return txDate;
     }
 
-    public TxType getType() {
+    public TransactionType getType() {
         return type;
     }
 
@@ -46,7 +47,7 @@ public class Transaction {
         return description;
     }
 
-    //Set by the data access layer once the database has allocated the key
+    // The database allocates txId, so it is set after the insert
     public void setTxId(int txId) {
         this.txId = txId;
     }

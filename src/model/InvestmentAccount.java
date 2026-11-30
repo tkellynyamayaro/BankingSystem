@@ -1,6 +1,8 @@
 package model;
 
-/** 5% monthly. Withdrawals allowed. BWP 500.00 to open. */
+// Investment account,deposits and withdrawals are both allowed
+// it pays 5% interest a month and needs BWP 500.00 to open
+
 public class InvestmentAccount extends Account implements InterestBearing {
 
     private static final double INTEREST_RATE = 0.05;
@@ -10,7 +12,7 @@ public class InvestmentAccount extends Account implements InterestBearing {
         super(accountNumber, customerId, branch);
     }
 
-    // OVERRIDING: allowed, but only up to the balance.
+    // A withdrawal is allowed, up to the balance
     @Override
     public Transaction withdraw(double amount) throws BankingException {
         checkAmount(amount);
@@ -30,7 +32,8 @@ public class InvestmentAccount extends Account implements InterestBearing {
 
     @Override
     public Transaction payMonthlyInterest() throws BankingException {
-        return creditInterest(calculateMonthlyInterest());
+        double interest = calculateMonthlyInterest();
+        return creditInterest(interest);
     }
 
     @Override

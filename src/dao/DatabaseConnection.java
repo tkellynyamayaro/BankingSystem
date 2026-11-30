@@ -8,13 +8,8 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-/**
- * Opens the connection to the database.
- *
- * The driver is loaded, the connection is made with DriverManager and the
- * schema is created the first time the application runs, so that the tutor
- * can run the project without setting up a database by hand.
- */
+// Opens the connection to the database and creates the tables the first time
+// the application runs, so the project works on a fresh copy
 public class DatabaseConnection {
 
     private static final String DRIVER = "org.h2.Driver";
@@ -24,7 +19,7 @@ public class DatabaseConnection {
 
     private static final String SCHEMA_FILE = "schema.sql";
 
-    /** Opens a connection to the database. */
+    // Opens a connection.
     public static Connection getConnection() throws SQLException {
         try {
             Class.forName(DRIVER);
@@ -34,11 +29,8 @@ public class DatabaseConnection {
         return DriverManager.getConnection(URL, USER, PASSWORD);
     }
 
-    /**
-     * Reads database/schema.sql and runs every statement in it.
-     * This drops and recreates the three tables, so it is called once
-     * when the application starts and by the integration test.
-     */
+    // Reads schema.sql and runs every statement in it. This drops and
+    // recreates the three tables
     public static void createSchema() throws SQLException {
         String script;
         try {
@@ -62,12 +54,8 @@ public class DatabaseConnection {
         con.close();
     }
 
-    /**
-     * Creates the schema only if the tables are not there yet, so that
-     * data is not wiped every time the application is started.
-     * The check uses the database metadata, which is the data about
-     * the data held by the DBMS itself.
-     */
+    // Creates the tables only if they are not there yet, so the data is not
+    // wiped on every start. The check asks the database for its own metadata
     public static void createSchemaIfMissing() throws SQLException {
         Connection con = getConnection();
         java.sql.DatabaseMetaData meta = con.getMetaData();
@@ -82,7 +70,7 @@ public class DatabaseConnection {
         }
     }
 
-    /** Strips the -- comment lines out of a statement read from the script. */
+    // Strips the -- comment lines out of a statement from the script
     private static String removeComments(String sql) {
         StringBuilder sb = new StringBuilder();
         String[] lines = sql.split("\n");

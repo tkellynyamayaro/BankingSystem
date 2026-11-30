@@ -1,6 +1,8 @@
 package model;
 
-/** 0.05% monthly. The scenario says: no withdrawals at all. */
+//Savings account, deposits are allowed, withdrawals are not
+//it pays 0.05% interest a month on the balance
+
 public class SavingsAccount extends Account implements InterestBearing {
 
     private static final double INTEREST_RATE = 0.0005;
@@ -9,7 +11,7 @@ public class SavingsAccount extends Account implements InterestBearing {
         super(accountNumber, customerId, branch);
     }
 
-    // OVERRIDING: refuses every withdrawal.
+    // A Savings account does not allow withdrawals
     @Override
     public Transaction withdraw(double amount) throws BankingException {
         throw new BankingException("Withdrawals are not allowed on a Savings account.");
@@ -27,7 +29,8 @@ public class SavingsAccount extends Account implements InterestBearing {
 
     @Override
     public Transaction payMonthlyInterest() throws BankingException {
-        return creditInterest(calculateMonthlyInterest());
+        double interest = calculateMonthlyInterest();
+        return creditInterest(interest);
     }
 
     @Override

@@ -17,17 +17,10 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-/**
- * BOUNDARY CLASS: the Open Account screen.
- *
- * It collects the account type, the branch, the opening deposit and, for a
- * Cheque account, the employer details. The employer fields are only shown
- * when Cheque is chosen, which is a presentation decision and so belongs here.
- *
- * The rules themselves stay in the controller and the core model: this screen
- * does not know that an Investment account needs BWP 500.00 to open. It simply
- * displays the message the controller returns if the rule is broken.
- */
+// The Open Account screen. It collects the account type, branch, opening
+// deposit and, for a Cheque account, the employer details. The employer
+// fields are shown only when Cheque is chosen. The screen does not know the
+// opening rules; it shows the message the controller returns
 public class OpenAccountView {
 
     private Stage stage;
@@ -123,7 +116,7 @@ public class OpenAccountView {
         showEmployerFields();
     }
 
-    /** Employer details are only needed for a Cheque account. */
+    // Employer details are only needed for a Cheque account.
     private void showEmployerFields() {
         boolean isCheque = "Cheque".equals(typeBox.getValue());
         employerNameLabel.setVisible(isCheque);

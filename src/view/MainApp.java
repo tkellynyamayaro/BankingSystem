@@ -6,15 +6,9 @@ import javafx.application.Application;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 
-/**
- * The entry point of the Banking System.
- *
- * It prepares the database on first run and then shows the login screen.
- * Everything after that is handled by the view classes, which talk only
- * to the controllers.
- *
- * Run it from IntelliJ with the green Run button.
- */
+// The entry point
+// It creates the database tables on first run and then shows the login screen
+
 public class MainApp extends Application {
 
     @Override
@@ -31,7 +25,7 @@ public class MainApp extends Application {
             return;
         }
 
-        primaryStage.setTitle("The Banking System");
+        primaryStage.setTitle(" Kelly Banking System");
 
         LoginView loginView = new LoginView(primaryStage);
         loginView.show();
