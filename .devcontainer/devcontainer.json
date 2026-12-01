@@ -1,0 +1,25 @@
+{
+  "name": "Banking System (Java 17 + JavaFX)",
+  "image": "mcr.microsoft.com/devcontainers/java:1-17-bookworm",
+
+  "features": {
+    "ghcr.io/devcontainers/features/desktop-lite:1": {
+      "password": "vscode",
+      "webPort": "6080",
+      "vncPort": "5901"
+    }
+  },
+
+  "runArgs": ["--shm-size=1g", "--init"],
+
+  "forwardPorts": [6080, 5901],
+  "portsAttributes": {
+    "6080": { "label": "Desktop (for the JavaFX window)", "onAutoForward": "notify" }
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": ["vscjava.vscode-java-pack"]
+    }
+  }
+}
