@@ -9,8 +9,8 @@ import model.Transaction;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -18,6 +18,8 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
@@ -25,10 +27,33 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 // The main screen. It lists the customer's accounts, takes deposits and
-// withdrawals, and shows the history of the selected account. It does not
-// know any of the account rules: every button calls the controller and shows
-// what comes back, including the refusals
+// withdrawals, and shows the history of the selected account
 public class AccountView {
+
+    // Button colours for money and inteface
+    private static final String PRIMARY = "#123A6B";
+    private static final String ACCENT = "#F4A62A";
+    private static final String PAGE_BACKGROUND = "#F3F6FA";
+    private static final String MUTED_TEXT = "#5A6B80";
+
+    private static final String PRIMARY_BUTTON =
+            "-fx-background-color: " + PRIMARY + ";"
+                    + "-fx-text-fill: white;"
+                    + "-fx-font-weight: bold;"
+                    + "-fx-padding: 7 16 7 16;"
+                    + "-fx-background-radius: 18;";
+
+    private static final String SECTION_LABEL =
+            "-fx-font-weight: bold; -fx-text-fill: " + PRIMARY + ";";
+
+    // The balance design
+    private static final String BALANCE_PILL =
+            "-fx-background-color: " + ACCENT + ";"
+                    + "-fx-text-fill: " + PRIMARY + ";"
+                    + "-fx-font-size: 17px;"
+                    + "-fx-font-weight: bold;"
+                    + "-fx-padding: 9 22 9 22;"
+                    + "-fx-background-radius: 20;";
 
     private Stage stage;
     private Customer customer;
@@ -39,6 +64,8 @@ public class AccountView {
     private TableView<Transaction> transactionTable;
     private TextField amountField;
     private Label messageLabel;
+    private Label balanceLabel;
+    private Label balanceCaption;
 
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
@@ -52,9 +79,37 @@ public class AccountView {
     public void show() {
 
         Label heading = new Label("Welcome, " + customer.getFullName());
-        heading.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
+        heading.setStyle("-fx-font-size: 19px; -fx-font-weight: bold;"
+                + "-fx-text-fill: " + PRIMARY + ";");
 
         Label subHeading = new Label("Customer number " + customer.getCustomerId());
+        subHeading.setStyle("-fx-text-fill: " + MUTED_TEXT + ";");
+
+        // The balance of whichever account is selected
+        balanceCaption = new Label("");
+        balanceCaption.setStyle("-fx-font-size: 12px; -fx-text-fill: " + MUTED_TEXT + ";");
+
+        balanceLabel = new Label("");
+        balanceLabel.setStyle(BALANCE_PILL);
+
+        VBox balanceBox = new VBox(4);
+        balanceBox.setAlignment(Pos.CENTER_RIGHT);
+        balanceBox.getChildren().add(balanceCaption);
+        balanceBox.getChildren().add(balanceLabel);
+
+        VBox nameBlock = new VBox(3);
+        nameBlock.getChildren().add(heading);
+        nameBlock.getChildren().add(subHeading);
+
+        // Spacer
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        HBox topBar = new HBox(12);
+        topBar.setAlignment(Pos.CENTER_LEFT);
+        topBar.getChildren().add(nameBlock);
+        topBar.getChildren().add(spacer);
+        topBar.getChildren().add(balanceBox);
 
         accountTable = buildAccountTable();
         transactionTable = buildTransactionTable();
@@ -69,9 +124,21 @@ public class AccountView {
         Button interestButton = new Button("Run monthly interest");
         Button logoutButton = new Button("Sign out");
 
+        depositButton.setStyle(PRIMARY_BUTTON);
+        withdrawButton.setStyle(PRIMARY_BUTTON);
+        openAccountButton.setStyle(PRIMARY_BUTTON);
+        interestButton.setStyle(PRIMARY_BUTTON);
+
         messageLabel = new Label("");
 
+        Label accountsLabel = new Label("Your accounts");
+        accountsLabel.setStyle(SECTION_LABEL);
+
+        Label historyLabel = new Label("Transaction history");
+        historyLabel.setStyle(SECTION_LABEL);
+
         HBox actions = new HBox(10);
+        actions.setAlignment(Pos.CENTER_LEFT);
         actions.setPadding(new Insets(10, 0, 10, 0));
         actions.getChildren().add(new Label("Amount"));
         actions.getChildren().add(amountField);
@@ -82,22 +149,19 @@ public class AccountView {
         actions.getChildren().add(logoutButton);
 
         VBox centre = new VBox(10);
-        centre.getChildren().add(new Label("Your accounts"));
+        centre.getChildren().add(accountsLabel);
         centre.getChildren().add(accountTable);
         centre.getChildren().add(actions);
-        centre.getChildren().add(new Label("Transaction history"));
+        centre.getChildren().add(historyLabel);
         centre.getChildren().add(transactionTable);
         centre.getChildren().add(messageLabel);
 
-        VBox top = new VBox(4);
-        top.getChildren().add(heading);
-        top.getChildren().add(subHeading);
-
         BorderPane layout = new BorderPane();
         layout.setPadding(new Insets(20));
-        layout.setTop(top);
+        layout.setStyle("-fx-background-color: " + PAGE_BACKGROUND + ";");
+        layout.setTop(topBar);
         layout.setCenter(centre);
-        BorderPane.setMargin(centre, new Insets(15, 0, 0, 0));
+        BorderPane.setMargin(centre, new Insets(18, 0, 0, 0));
 
         depositButton.setOnAction(event -> handleDeposit());
         withdrawButton.setOnAction(event -> handleWithdraw());
@@ -108,7 +172,7 @@ public class AccountView {
         accountTable.getSelectionModel().selectedItemProperty().addListener(
                 (observable, oldAccount, newAccount) -> refreshTransactions(newAccount));
 
-        stage.setScene(new Scene(layout, 820, 620));
+        stage.setScene(new Scene(layout, 880, 640));
         refreshAccounts();
     }
 
@@ -146,7 +210,7 @@ public class AccountView {
         return table;
     }
 
-    // Builds the transaction history table
+    // transaction history table
     private TableView<Transaction> buildTransactionTable() {
 
         TableView<Transaction> table = new TableView<Transaction>();
@@ -180,17 +244,41 @@ public class AccountView {
         return table;
     }
 
-    // Asks the controller for the accounts and fills the table.
+    // Asks the controller for the accounts and fills the table
     private void refreshAccounts() {
+
+        // Remember which account was selected before the table is reloaded
+        String wasSelected = null;
+        Account selected = accountTable.getSelectionModel().getSelectedItem();
+        if (selected != null) {
+            wasSelected = selected.getAccountNumber();
+        }
+
         try {
             List<Account> accounts = accountController.getAccounts(customer.getCustomerId());
             accountTable.setItems(FXCollections.observableArrayList(accounts));
 
-            if (!accounts.isEmpty()) {
-                accountTable.getSelectionModel().selectFirst();
-            } else {
+            if (accounts.isEmpty()) {
                 transactionTable.setItems(FXCollections.observableArrayList());
+                balanceCaption.setText("");
+                balanceLabel.setText("");
                 setMessage("You have no accounts yet. Use Open another account to start.", false);
+                return;
+            }
+
+            // Put the selection back on the same account, so a deposit does not
+            // jump the screen to the first account in the list
+            boolean found = false;
+            for (Account account : accounts) {
+                if (account.getAccountNumber().equals(wasSelected)) {
+                    accountTable.getSelectionModel().select(account);
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found) {
+                accountTable.getSelectionModel().selectFirst();
             }
 
         } catch (BankingException e) {
@@ -198,12 +286,20 @@ public class AccountView {
         }
     }
 
-    // Asks the controller for the history of the selected account.
+    // Asks the controller for the history of the selected account and shows
+    // that account's balance at the top of the screen.
     private void refreshTransactions(Account account) {
         if (account == null) {
             transactionTable.setItems(FXCollections.observableArrayList());
+            balanceCaption.setText("");
+            balanceLabel.setText("");
             return;
         }
+
+        balanceCaption.setText(account.getAccountType() + " account "
+                + account.getAccountNumber());
+        balanceLabel.setText("BWP " + String.format("%.2f", account.getBalance()));
+
         try {
             List<Transaction> list = accountController.getTransactions(account.getAccountNumber());
             transactionTable.setItems(FXCollections.observableArrayList(list));
@@ -246,9 +342,8 @@ public class AccountView {
     private void handleInterest() {
         try {
             List<Transaction> posted = accountController.payMonthlyInterest();
-            LoginView.showAlert(Alert.AlertType.INFORMATION, "Monthly interest",
-                    "Interest was paid to " + posted.size() + " interest bearing account(s). "
-                            + "Cheque accounts were skipped.");
+            setMessage("Monthly interest paid to " + posted.size()
+                    + " interest bearing account(s). Cheque accounts were skipped.", false);
             refreshAccounts();
         } catch (BankingException e) {
             setMessage(e.getMessage(), true);
@@ -260,8 +355,7 @@ public class AccountView {
         loginView.show();
     }
 
-    // Turns the typed text into a number. Whether the amount is allowed is
-    // decided by the account, not here
+    // Turns the typed text into a number
     private double readAmount() throws BankingException {
         String text = amountField.getText();
         if (text == null || text.trim().length() == 0) {
