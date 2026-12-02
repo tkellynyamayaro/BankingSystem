@@ -16,11 +16,25 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-// The login screen collects the customer number and PIN, hands them to
-// LoginController and displays whatever comes back
-// It does not check the PIN itself and it does not touch the database
-
+// The login screen. It collects the customer number and PIN, hands them to
+// LoginController and displays whatever comes back. It does not check the
+// PIN itself and it does not touch the database
 public class LoginView {
+
+    private static final String PRIMARY = "#123A6B";
+
+    // Text colours 
+    private static final String ON_BLUE = "#DCE6F5";
+    private static final String ON_BLUE_ERROR = "#FFB3AB";
+
+    // White on blue, so the button does not disappear into the background
+    private static final String SIGN_IN_BUTTON =
+            "-fx-background-color: white;"
+                    + "-fx-text-fill: " + PRIMARY + ";"
+                    + "-fx-font-weight: bold;"
+                    + "-fx-font-size: 14px;"
+                    + "-fx-padding: 9 34 9 34;"
+                    + "-fx-background-radius: 6;";
 
     private Stage stage;
     private LoginController loginController;
@@ -34,37 +48,51 @@ public class LoginView {
         this.loginController = new LoginController();
     }
 
-    // Builds the screen and puts it on the stage.
+    // Builds the screen and puts it on the stage
     public void show() {
 
-        Label heading = new Label("Kelly Banking System");
-        heading.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
+        Label heading = new Label("KELLY BANK");
+        heading.setStyle("-fx-font-size: 30px; -fx-font-weight: bold;"
+                + "-fx-text-fill: white;");
 
         Label subHeading = new Label("Please sign in to your accounts");
+        subHeading.setStyle("-fx-text-fill: " + ON_BLUE + ";");
+
+        Label customerIdLabel = new Label("Customer number");
+        customerIdLabel.setStyle("-fx-text-fill: " + ON_BLUE + ";");
+
+        Label pinLabel = new Label("PIN");
+        pinLabel.setStyle("-fx-text-fill: " + ON_BLUE + ";");
 
         customerIdField = new TextField();
         customerIdField.setPromptText("C001");
+        customerIdField.setPrefWidth(190);
 
         pinField = new PasswordField();
         pinField.setPromptText("your PIN");
+        pinField.setPrefWidth(190);
 
         Button loginButton = new Button("Sign in");
+        loginButton.setStyle(SIGN_IN_BUTTON);
+
 
         messageLabel = new Label("");
-        messageLabel.setStyle("-fx-text-fill: #A6262E;");
+        messageLabel.setStyle("-fx-text-fill: " + ON_BLUE_ERROR + ";"
+                + "-fx-font-weight: bold;");
 
         GridPane form = new GridPane();
-        form.setHgap(10);
-        form.setVgap(10);
+        form.setHgap(12);
+        form.setVgap(12);
         form.setAlignment(Pos.CENTER);
-        form.add(new Label("Customer number"), 0, 0);
+        form.add(customerIdLabel, 0, 0);
         form.add(customerIdField, 1, 0);
-        form.add(new Label("PIN"), 0, 1);
+        form.add(pinLabel, 0, 1);
         form.add(pinField, 1, 1);
 
-        VBox layout = new VBox(15);
+        VBox layout = new VBox(16);
         layout.setPadding(new Insets(30));
         layout.setAlignment(Pos.CENTER);
+        layout.setStyle("-fx-background-color: " + PRIMARY + ";");
         layout.getChildren().add(heading);
         layout.getChildren().add(subHeading);
         layout.getChildren().add(form);
@@ -73,10 +101,10 @@ public class LoginView {
 
         loginButton.setOnAction(event -> handleLogin());
 
-        stage.setScene(new Scene(layout, 520, 340));
+        stage.setScene(new Scene(layout, 520, 360));
     }
 
-    // Passes the input to the controller then either moves to the next
+    // Passes the input to the controller, then either moves to the next
     // screen or shows the message that came back
     private void handleLogin() {
         try {
@@ -91,7 +119,7 @@ public class LoginView {
         }
     }
 
-    // Shows a message box, thr other screens use this too
+    // Shows a message box
     public static void showAlert(Alert.AlertType type, String title, String message) {
         Alert alert = new Alert(type);
         alert.setTitle(title);
