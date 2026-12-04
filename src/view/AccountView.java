@@ -30,7 +30,7 @@ import java.util.List;
 // withdrawals, and shows the history of the selected account
 public class AccountView {
 
-    // Button colours for money and inteface
+
     private static final String PRIMARY = "#123A6B";
     private static final String ACCENT = "#F4A62A";
     private static final String PAGE_BACKGROUND = "#F3F6FA";
@@ -46,7 +46,7 @@ public class AccountView {
     private static final String SECTION_LABEL =
             "-fx-font-weight: bold; -fx-text-fill: " + PRIMARY + ";";
 
-    // The balance design
+    // balance at the top
     private static final String BALANCE_PILL =
             "-fx-background-color: " + ACCENT + ";"
                     + "-fx-text-fill: " + PRIMARY + ";"
@@ -85,7 +85,7 @@ public class AccountView {
         Label subHeading = new Label("Customer number " + customer.getCustomerId());
         subHeading.setStyle("-fx-text-fill: " + MUTED_TEXT + ";");
 
-        // The balance of whichever account is selected
+        // The balance of a selected account
         balanceCaption = new Label("");
         balanceCaption.setStyle("-fx-font-size: 12px; -fx-text-fill: " + MUTED_TEXT + ";");
 
@@ -101,7 +101,7 @@ public class AccountView {
         nameBlock.getChildren().add(heading);
         nameBlock.getChildren().add(subHeading);
 
-        // Spacer
+
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
@@ -115,13 +115,13 @@ public class AccountView {
         transactionTable = buildTransactionTable();
 
         amountField = new TextField();
-        amountField.setPromptText("amount in BWP");
+        amountField.setPromptText("amount in Pula");
         amountField.setPrefWidth(140);
 
         Button depositButton = new Button("Deposit");
         Button withdrawButton = new Button("Withdraw");
-        Button openAccountButton = new Button("Open another account");
-        Button interestButton = new Button("Run monthly interest");
+        Button openAccountButton = new Button("New account");
+        Button interestButton = new Button("Interest");
         Button logoutButton = new Button("Sign out");
 
         depositButton.setStyle(PRIMARY_BUTTON);
@@ -176,45 +176,45 @@ public class AccountView {
         refreshAccounts();
     }
 
-    // Builds the accounts table
+    // accounts table
     private TableView<Account> buildAccountTable() {
 
         TableView<Account> table = new TableView<Account>();
         table.setPrefHeight(180);
 
+
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+
         TableColumn<Account, String> numberColumn = new TableColumn<Account, String>("Account number");
-        numberColumn.setPrefWidth(160);
+        numberColumn.setPrefWidth(220);
         numberColumn.setCellValueFactory(cell ->
                 new SimpleStringProperty(cell.getValue().getAccountNumber()));
 
         TableColumn<Account, String> typeColumn = new TableColumn<Account, String>("Type");
-        typeColumn.setPrefWidth(140);
+        typeColumn.setPrefWidth(200);
         typeColumn.setCellValueFactory(cell ->
                 new SimpleStringProperty(cell.getValue().getAccountType()));
 
         TableColumn<Account, String> branchColumn = new TableColumn<Account, String>("Branch");
-        branchColumn.setPrefWidth(160);
+        branchColumn.setPrefWidth(220);
         branchColumn.setCellValueFactory(cell ->
                 new SimpleStringProperty(cell.getValue().getBranch()));
-
-        TableColumn<Account, String> balanceColumn = new TableColumn<Account, String>("Balance (BWP)");
-        balanceColumn.setPrefWidth(160);
-        balanceColumn.setCellValueFactory(cell ->
-                new SimpleStringProperty(String.format("%.2f", cell.getValue().getBalance())));
 
         table.getColumns().add(numberColumn);
         table.getColumns().add(typeColumn);
         table.getColumns().add(branchColumn);
-        table.getColumns().add(balanceColumn);
 
         return table;
     }
 
-    // transaction history table
+   //transaction history table
     private TableView<Transaction> buildTransactionTable() {
 
         TableView<Transaction> table = new TableView<Transaction>();
         table.setPrefHeight(200);
+
+
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
         TableColumn<Transaction, String> dateColumn = new TableColumn<Transaction, String>("Date");
         dateColumn.setPrefWidth(180);
@@ -226,7 +226,7 @@ public class AccountView {
         typeColumn.setCellValueFactory(cell ->
                 new SimpleStringProperty(cell.getValue().getType().toString()));
 
-        TableColumn<Transaction, String> amountColumn = new TableColumn<Transaction, String>("Amount (BWP)");
+        TableColumn<Transaction, String> amountColumn = new TableColumn<Transaction, String>("Amount (P)");
         amountColumn.setPrefWidth(160);
         amountColumn.setCellValueFactory(cell ->
                 new SimpleStringProperty(String.format("%.2f", cell.getValue().getAmount())));
@@ -266,8 +266,7 @@ public class AccountView {
                 return;
             }
 
-            // Put the selection back on the same account, so a deposit does not
-            // jump the screen to the first account in the list
+
             boolean found = false;
             for (Account account : accounts) {
                 if (account.getAccountNumber().equals(wasSelected)) {
@@ -286,8 +285,8 @@ public class AccountView {
         }
     }
 
-    // Asks the controller for the history of the selected account and shows
-    // that account's balance at the top of the screen.
+    // Ask the controller for the history of the selected account, and shows
+    // that account's balance at the top of the screen
     private void refreshTransactions(Account account) {
         if (account == null) {
             transactionTable.setItems(FXCollections.observableArrayList());
@@ -298,7 +297,7 @@ public class AccountView {
 
         balanceCaption.setText(account.getAccountType() + " account "
                 + account.getAccountNumber());
-        balanceLabel.setText("BWP " + String.format("%.2f", account.getBalance()));
+        balanceLabel.setText("P " + String.format("%.2f", account.getBalance()));
 
         try {
             List<Transaction> list = accountController.getTransactions(account.getAccountNumber());
@@ -313,7 +312,7 @@ public class AccountView {
         try {
             double amount = readAmount();
             accountController.deposit(selected, amount);
-            setMessage("Deposit of BWP " + String.format("%.2f", amount) + " was successful.", false);
+            setMessage("Deposit of P " + String.format("%.2f", amount) + " was successful.", false);
             amountField.clear();
             refreshAccounts();
         } catch (BankingException e) {
@@ -326,7 +325,7 @@ public class AccountView {
         try {
             double amount = readAmount();
             accountController.withdraw(selected, amount);
-            setMessage("Withdrawal of BWP " + String.format("%.2f", amount) + " was successful.", false);
+            setMessage("Withdrawal of P " + String.format("%.2f", amount) + " was successful.", false);
             amountField.clear();
             refreshAccounts();
         } catch (BankingException e) {
@@ -355,7 +354,7 @@ public class AccountView {
         loginView.show();
     }
 
-    // Turns the typed text into a number
+
     private double readAmount() throws BankingException {
         String text = amountField.getText();
         if (text == null || text.trim().length() == 0) {
